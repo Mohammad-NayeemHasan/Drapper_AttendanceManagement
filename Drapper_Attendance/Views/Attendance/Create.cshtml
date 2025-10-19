@@ -1,0 +1,70 @@
+﻿@using Drapper_Attendance.Models
+@{
+    ViewData["Title"] = "Add Attendance";
+    var employees = ViewBag.Employees as IEnumerable<Employee>;
+}
+
+<h2>Add Attendance</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form method="post" asp-action="Create">
+    <div class="form-group mb-3">
+        <label>Date:</label>
+        <input type="date" name="records[0].AttendanceDate" class="form-control" id="attendanceDate" required />
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int i = 0;
+                foreach (var emp in employees)
+                {
+                    <tr>
+                        <td>
+                            @emp.Name
+                            <input type="hidden" name="records[@i].EmployeeID" value="@emp.EmployeeID" />
+                            <input type="hidden" name="records[@i].AttendanceDate" id="attendanceDate_@i" />
+                        </td>
+                        <td>
+                            <select name="records[@i].Status" class="form-select">
+                                <option value="Present">Present</option>
+                                <option value="Absent">Absent</option>
+                            </select>
+                        </td>
+                    </tr>
+                    i++;
+                }
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-success">Save Attendance</button>
+</form>
+
+@section Scripts {
+    <script>
+        // Auto-copy date to all hidden AttendanceDate fields
+        const dateInput = document.getElementById("attendanceDate");
+        dateInput.addEventListener("change", function () {
+            document.querySelectorAll("[id^='attendanceDate_']").forEach(el => {
+                el.value = this.value;
+            });
+        });
+    </script>
+}
+
+

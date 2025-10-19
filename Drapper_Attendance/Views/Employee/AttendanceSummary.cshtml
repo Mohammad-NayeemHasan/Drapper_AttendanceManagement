@@ -1,0 +1,32 @@
+﻿@model IEnumerable<AttendanceSummary>
+@{
+    ViewData["Title"] = "Attendance Summary";
+}
+
+<h2>Attendance Summary</h2>
+
+<form method="get">
+    <input type="date" name="start" />
+    <input type="date" name="end" />
+    <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<table class="table table-bordered mt-2">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Total Present</th>
+            <th>Total Absent</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Name</td>
+                <td>@a.TotalPresent</td>
+                <td>@a.TotalAbsent</td>
+            </tr>
+        }
+    </tbody>
+</table>

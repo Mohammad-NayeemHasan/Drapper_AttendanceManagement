@@ -1,0 +1,30 @@
+﻿@model IEnumerable<Employee>
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<h2>Employees</h2>
+<a class="btn btn-primary" href="@Url.Action("Create")">Add Employee</a>
+<table class="table table-bordered mt-2">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Join Date</th>
+            <th>Salary</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var emp in Model)
+        {
+            <tr>
+                <td>@emp.Name</td>
+                <td>@emp.DepartmentName</td>
+                <td>@emp.JoinDate.ToShortDateString()</td>
+                <td>@emp.Salary</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
