@@ -1,0 +1,191 @@
+----Create Database--
+CREATE DATABASE dbEmployee
+GO
+-- Department Table
+CREATE TABLE Department (
+    DepartmentID INT PRIMARY KEY IDENTITY(1,1),
+    DepartmentName NVARCHAR(100) NOT NULL
+);
+GO
+
+INSERT INTO Department (DepartmentName) VALUES (N'IT') , (N'HR'), (N'Marketing'), (N'Accounting');
+GO
+--CHECK DATA
+SELECT *
+FROM Department
+GO
+
+
+--Employee Table
+CREATE TABLE Employee (
+    EmployeeID INT PRIMARY KEY IDENTITY(1,1),
+    Name NVARCHAR(100) NOT NULL,
+    DepartmentID INT NOT NULL,
+    JoinDate DATE NOT NULL,
+    Salary DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (DepartmentID) REFERENCES Department(DepartmentID)
+);
+GO
+
+INSERT INTO Employee (Name, DepartmentID, JoinDate, Salary)
+VALUES (N'Md. Nayeem', 1, '2025-09-26', 75000.00),
+       (N'Abdullah', 2, '2025-09-27', 65000.00),
+       (N'Ahsan', 3, '2025-09-28', 80000.00),
+       (N'Roy', 4, '2025-09-25', 70000.00);
+ GO      
+
+  --check table Data
+  SELECT *
+  FROM Employee
+  GO
+
+--Attendance Table
+CREATE TABLE Attendance (
+    AttendanceID INT PRIMARY KEY,
+    EmployeeID INT NOT NULL,
+    AttendanceDate DATE NOT NULL,
+    Status NVARCHAR(10) NOT NULL CHECK (Status IN ('Present', 'Absent')),
+    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID)
+);
+Go
+
+---Insert Data
+
+INSERT INTO Attendance (AttendanceID,EmployeeID, AttendanceDate, Status)
+VALUES (1,1, '2025-09-25', N'Present'),
+       (2,1, '2025-09-26', N'Absent'),
+       (3,2, '2025-09-25', N'Present'),
+       (4,2, '2025-09-26', N'Present'),
+       (5,3, '2025-09-25', N'Absent'),
+       (6,3, '2025-09-26', N'Present'),
+       (7,4, '2025-09-25', N'Present'),
+       (8,4, '2025-09-26', N'Present');
+GO
+ 
+ --check data
+ SELECT *
+ FROM Attendance
+ GO
+
+-- Stored Procedure: Get Employees with Department Name
+CREATE PROC sp_GetEmployees
+AS
+BEGIN
+    SELECT 
+        e.EmployeeID,
+        e.Name,
+        d.DepartmentName,
+        e.JoinDate,
+        e.Salary
+    FROM Employee e
+    INNER JOIN Department d ON e.DepartmentID = d.DepartmentID;
+END;
+GO
+
+--EXECUTE
+EXEC sp_GetEmployees
+Go
+
+
+--GetEmployeeAttendance
+CREATE PROC sp_GetEmployeeAttendance
+    @StartDate DATE,
+    @EndDate DATE
+AS
+BEGIN
+    SELECT e.EmployeeID,
+           e.Name,
+           SUM(CASE WHEN a.Status = 'Present' THEN 1 ELSE 0 END) AS TotalPresent,
+           SUM(CASE WHEN a.Status = 'Absent' THEN 1 ELSE 0 END) AS TotalAbsent
+    FROM Employee e
+    LEFT JOIN Attendance a ON e.EmployeeID = a.EmployeeID
+                          AND a.AttendanceDate BETWEEN @StartDate AND @EndDate
+    GROUP BY e.EmployeeID, e.Name;
+END;
+GO
+
+EXEC sp_GetEmployeeAttendance 
+     @StartDate = '2025-09-26',
+     @EndDate   = '2025-09-28';
+Go
+
+
+--AddEmployee
+
+CREATE PROC sp_AddEmployee
+    @Name NVARCHAR(100),
+    @DepartmentID INT,
+    @JoinDate DATE,
+    @Salary DECIMAL(18,2)
+AS
+BEGIN
+    INSERT INTO Employee (Name, DepartmentID, JoinDate, Salary)
+    VALUES (@Name, @DepartmentID, @JoinDate, @Salary);
+END;
+Go
+
+--Execute
+EXEC sp_AddEmployee 
+    @Name = 'Rana',
+    @DepartmentID = 2,
+    @JoinDate = '2025-09-28',
+    @Salary = 35000.50;
+Go
+
+--Check For Employee Add or Not
+select *
+from Employee
+Go;
+
+--Step 1: Table-Valued Parameter
+CREATE TYPE AttendanceTableType AS TABLE
+(
+    EmployeeID INT,
+    AttendanceDate DATE,
+    Status NVARCHAR(10)
+);
+
+
+EXEC sp_help 'AttendanceTableType';
+Go
+
+
+--AddAttendance 
+
+CREATE PROCEDURE sp_AddAttendance
+    @AttendanceRecords AttendanceTableType READONLY
+AS
+BEGIN
+    INSERT INTO Attendance (EmployeeID, AttendanceDate, Status)
+    SELECT EmployeeID, AttendanceDate, Status
+    FROM @AttendanceRecords;
+END;
+Go
+
+-- Check 
+DECLARE @Attendance AttendanceTableType;
+INSERT INTO @Attendance (EmployeeID, AttendanceDate, Status)
+VALUES 
+(1, '2025-09-26', 'Present'),
+(2, '2025-09-25', 'Present'),
+(1, '2025-09-25', 'Absent');
+
+EXEC sp_AddAttendance @Attendance;
+SELECT * FROM Attendance;
+GO
+
+--For DropDown 
+CREATE PROC sp_GetDepartments
+AS
+BEGIN
+    SELECT 
+        DepartmentID,
+        DepartmentName
+    FROM Department;
+END;
+GO
+
+--Execute
+EXEC sp_GetDepartments
+
+
